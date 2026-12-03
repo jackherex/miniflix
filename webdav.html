@@ -3,353 +3,1573 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>WebDAV 同步怎么配 · 坚果云 / 群晖 / OpenList — inplayer</title>
-<meta name="description" content="inplayer WebDAV 播放记录同步配置教程：坚果云应用密码怎么生成、服务器地址账号密码怎么填，群晖与 OpenList 的地址格式，以及连不上时的排查清单。">
-<meta name="keywords" content="inplayer,WebDAV,同步教程,坚果云,应用密码,群晖,OpenList,播放记录同步">
-<meta name="author" content="inplayer">
+<meta name="theme-color" content="#0B0C10">
 <meta name="robots" content="noindex,nofollow">
 <meta name="format-detection" content="telephone=no,email=no,address=no">
-<link rel="canonical" href="https://jackherex.github.io/miniflix/webdav.html">
+<title>WebDAV 播放记录同步指南 · inplayer</title>
+<meta name="description" content="inplayer WebDAV 播放记录同步配置指南：坚果云应用密码生成步骤、群晖与 OpenList 参数速查、多站源同步说明及排查清单。">
+<style>
+/* finesse · obsidian-manual · inplayer-webdav */
+:root {
+  --bg: #0B0C10;
+  --surface-1: #12141B;
+  --surface-2: #181B24;
+  --surface-3: #212532;
+  --border: rgba(230, 235, 248, 0.09);
+  --border-strong: rgba(230, 235, 248, 0.17);
+  --fg: #EEF1F8;
+  --fg-muted: #98A0B3;
+  --fg-dim: #6C7488;
+  --accent: #FF664F;
+  --accent-hover: #FF7B66;
+  --accent-fg: #180806;
+  --accent-soft: rgba(255, 102, 79, 0.13);
+  --accent-line: rgba(255, 102, 79, 0.34);
+  --ok: #38C98A;
+  --ok-soft: rgba(56, 201, 138, 0.12);
+  --ok-line: rgba(56, 201, 138, 0.32);
+  --warn: #F0B44C;
+  --warn-soft: rgba(240, 180, 76, 0.11);
+  --warn-line: rgba(240, 180, 76, 0.30);
+  --shadow-card: 0 18px 44px rgba(4, 6, 12, 0.42);
+  --shadow-lift: 0 24px 60px rgba(4, 6, 12, 0.58);
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+  --nav-h: 60px;
+  --z-nav: 300;
+  --z-modal: 500;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="inplayer">
-<meta property="og:locale" content="zh_CN">
-<meta property="og:url" content="https://jackherex.github.io/miniflix/webdav.html">
-<meta property="og:title" content="WebDAV 同步怎么配 · 坚果云 / 群晖 / OpenList — inplayer">
-<meta property="og:description" content="一分钟生成应用密码，三个字段填完，手机和电脑的播放进度就自动对齐。记录只写进你自己的盘。">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="WebDAV 同步怎么配 — inplayer">
-<meta name="twitter:description" content="一分钟生成应用密码，三个字段填完，手机和电脑的播放进度就自动对齐。">
+*, *::before, *::after { box-sizing: border-box; }
 
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
 
+::selection {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
 
-<link rel="stylesheet" href="css/main.css">
-<link rel="stylesheet" href="css/webdav.css">
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color 0.18s var(--ease);
+}
+a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 3px; }
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ── Sticky Top Bar ── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  height: var(--nav-h);
+  background: rgba(11, 12, 16, 0.82);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.brand__mark {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.brand__name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.brand__sep {
+  color: var(--fg-dim);
+  font-weight: 400;
+}
+
+.brand__sub {
+  font-size: 13.5px;
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+
+.navlinks {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.navlinks a {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.navlinks a:hover {
+  color: var(--fg);
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+/* ── Ambient subtle top light ── */
+.hero-backdrop {
+  position: relative;
+  background:
+    radial-gradient(64% 58% at 18% 0%, rgba(255, 102, 79, 0.09) 0%, rgba(11, 12, 16, 0) 70%),
+    radial-gradient(50% 45% at 84% 12%, rgba(130, 164, 255, 0.06) 0%, rgba(11, 12, 16, 0) 68%);
+}
+
+/* ── Section 1: Hero + Interactive Quick-Config Card ── */
+.hero {
+  padding: 56px 0 64px;
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 44px;
+  align-items: start;
+}
+
+.hero__copy {
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.hero__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  margin-bottom: 22px;
+}
+
+.hero__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.hero__title {
+  margin: 0 0 18px;
+  font-size: clamp(32px, 4.4vw, 48px);
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.hero__title span {
+  color: var(--accent);
+}
+
+.hero__desc {
+  margin: 0 0 28px;
+  font-size: 16px;
+  line-height: 1.72;
+  color: var(--fg-muted);
+  max-width: 48ch;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 34px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  text-decoration: none;
+  transition: transform 0.16s var(--ease), background 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.btn:hover { text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+
+.btn--primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.btn--primary:hover {
+  background: var(--accent-hover);
+  color: var(--accent-fg);
+}
+
+.btn--ghost {
+  background: var(--surface-1);
+  border-color: var(--border-strong);
+  color: var(--fg);
+}
+.btn--ghost:hover {
+  background: var(--surface-2);
+  border-color: rgba(230, 235, 248, 0.28);
+  color: var(--fg);
+}
+
+.hero__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.fact__k {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 3px;
+}
+
+.fact__v {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--fg-dim);
+}
+
+/* ── Interactive Provider Config Card ── */
+.config-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.config-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.config-card__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.config-card__tag {
+  font-size: 12px;
+  color: var(--fg-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+.seg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  margin-bottom: 16px;
+}
+
+.seg-tab {
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.seg-tab:hover { color: var(--fg); }
+
+.seg-tab[aria-selected="true"] {
+  background: var(--surface-3);
+  color: var(--fg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.kv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kv-row {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.kv-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.kv-row__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-dim);
+}
+
+.kv-row__val {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--fg);
+  word-break: break-all;
+}
+
+.kv-row__val--text {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.kv-row__hint {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: var(--fg-muted);
+}
+
+.kv-row__hint--warn {
+  color: var(--warn);
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-3);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.copy-btn:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+.copy-btn.is-done {
+  border-color: var(--ok-line);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+/* URL Quick Checker inside config card */
+.checker {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.checker__label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  margin-bottom: 8px;
+}
+
+.checker__input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  transition: border-color 0.18s var(--ease);
+}
+
+.checker__input::placeholder { color: var(--fg-dim); font-family: var(--font-sans); }
+.checker__input:focus { border-color: var(--accent); outline: none; }
+
+.checker__msg {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  min-height: 19px;
+  color: var(--fg-dim);
+}
+.checker__msg.is-ok { color: var(--ok); }
+.checker__msg.is-warn { color: var(--warn); }
+
+/* ── Shared Section Rhythm ── */
+.sec {
+  padding: 64px 0;
+  border-top: 1px solid var(--border);
+}
+
+.sec__head {
+  margin-bottom: 32px;
+  max-width: 62ch;
+}
+
+.sec__title {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.sec__lead {
+  margin: 0;
+  font-size: 15px;
+  color: var(--fg-muted);
+}
+
+/* ── Section 2: Numbered Vertical Timeline (Jianguoyun 4 Steps) ── */
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 22px 24px;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.step:hover {
+  border-color: var(--border-strong);
+}
+
+.step__num {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.step__body { min-width: 0; }
+
+.step__title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--fg);
+  line-height: 1.35;
+}
+
+.step__text {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 14.5px;
+}
+
+.step__text b { color: var(--fg); font-weight: 600; }
+
+.crumbs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--fg);
+}
+
+.crumbs i {
+  font-style: normal;
+  color: var(--fg-dim);
+}
+
+.callout {
+  margin-top: 14px;
+  padding: 12px 15px;
+  border-radius: var(--r-sm);
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-line);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #F4D89E;
+}
+
+.callout b { color: #FFE8B6; }
+
+/* ── Official Screenshots Gallery ── */
+.gallery-wrap {
+  margin-top: 24px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.gallery-wrap summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  min-height: 58px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.18s var(--ease);
+}
+
+.gallery-wrap summary::-webkit-details-marker { display: none; }
+.gallery-wrap summary:hover { background: var(--surface-2); }
+
+.gallery-wrap__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gallery-wrap__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.gallery-wrap__count {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+
+.gallery-wrap__chev {
+  color: var(--fg-muted);
+  transition: transform 0.22s var(--ease);
+  flex: none;
+}
+
+.gallery-wrap[open] .gallery-wrap__chev {
+  transform: rotate(180deg);
+}
+
+.gallery-body {
+  padding: 0 22px 22px;
+  border-top: 1px solid var(--border);
+}
+
+.gallery-note {
+  margin: 16px 0 18px;
+  font-size: 13.5px;
+  color: var(--fg-muted);
+}
+
+.shots-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.shot-card {
+  margin: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.18s var(--ease), transform 0.2s var(--ease);
+}
+
+.shot-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.shot-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  position: relative;
+}
+
+.shot-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  padding: 8px;
+}
+
+.shot-card figcaption {
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--fg-muted);
+  border-top: 1px solid var(--border);
+}
+
+.src-credit {
+  margin: 16px 0 0;
+  font-size: 12.5px;
+  color: var(--fg-dim);
+}
+
+/* ── Section 3: Asymmetric Feature Band (Multi-Source + TV QR) ── */
+.bento-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+}
+
+.panel {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 26px 26px 24px;
+  min-width: 0;
+}
+
+.panel--accent {
+  background:
+    radial-gradient(80% 70% at 100% 0%, rgba(255, 102, 79, 0.08), transparent 65%),
+    var(--surface-1);
+  border-color: var(--border-strong);
+}
+
+.panel__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.panel__title {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--fg);
+  line-height: 1.3;
+}
+
+.panel__desc {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--fg-muted);
+}
+
+.mini-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.mini-list li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--fg-muted);
+  align-items: start;
+}
+
+.mini-list svg {
+  margin-top: 3px;
+  color: var(--ok);
+  flex: none;
+}
+
+.mini-list b { color: var(--fg); font-weight: 600; }
+
+/* ── Section 4: Quota Spec Strip ── */
+.specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface-1);
+  overflow: hidden;
+}
+
+.spec {
+  padding: 22px 24px;
+  min-width: 0;
+}
+
+.spec + .spec {
+  border-left: 1px solid var(--border);
+}
+
+.spec__val {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 2.6vw, 28px);
+  font-weight: 700;
+  color: var(--fg);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.spec__name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg);
+  margin-bottom: 4px;
+}
+
+.spec__desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+
+/* ── Section 5: Interactive Troubleshooting Accordion ── */
+.faq-list {
+  display: grid;
+  gap: 10px;
+}
+
+.faq-item {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  transition: border-color 0.18s var(--ease);
+}
+
+.faq-item[open] {
+  border-color: var(--border-strong);
+}
+
+.faq-item summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 20px;
+  min-height: 56px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:hover { background: var(--surface-2); }
+
+.faq-q {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+  min-width: 0;
+}
+
+.faq-idx {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--fg-dim);
+  width: 24px;
+  flex: none;
+}
+
+.faq-item[open] .faq-idx { color: var(--accent); }
+
+.faq-chev {
+  color: var(--fg-dim);
+  flex: none;
+  transition: transform 0.2s var(--ease);
+}
+
+.faq-item[open] .faq-chev { transform: rotate(180deg); color: var(--fg); }
+
+.faq-a {
+  padding: 0 20px 18px 56px;
+  font-size: 14px;
+  color: var(--fg-muted);
+  margin: 0;
+}
+
+.faq-a code {
+  color: var(--fg);
+  background: var(--surface-2);
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+/* ── Footer ── */
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 0 44px;
+  color: var(--fg-dim);
+  font-size: 13px;
+}
+
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ── Lightbox Modal ── */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(6, 7, 10, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.lightbox.is-open { display: flex; }
+
+.lightbox__box {
+  width: min(920px, 100%);
+  max-height: 90dvh;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lift);
+}
+
+.lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lightbox__cap {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lightbox__ctrls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.lb-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lb-btn:hover { background: var(--surface-3); }
+
+.lightbox__stage {
+  flex: 1;
+  min-height: 220px;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: var(--bg);
+}
+
+.lightbox__stage img {
+  max-width: 100%;
+  max-height: 70dvh;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* ── Responsive Breakpoints (768 / 600 / 375 / 320) ── */
+@media (max-width: 900px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .bento-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shots-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .wrap { padding: 0 16px; }
+  .hero { padding: 34px 0 44px; }
+  .sec { padding: 44px 0; }
+  .brand__sep, .brand__sub { display: none; }
+  .navlinks a { padding: 0 9px; font-size: 13px; }
+  .hero__facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .specs { grid-template-columns: minmax(0, 1fr); }
+  .spec + .spec { border-left: 0; border-top: 1px solid var(--border); }
+  .step { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 18px; }
+  .shots-grid { grid-template-columns: minmax(0, 1fr); }
+  .faq-a { padding: 0 18px 16px 18px; }
+}
+
+@media (max-width: 380px) {
+  .navlinks a:nth-child(2) { display: none; }
+  .config-card { padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>
 </head>
 <body>
 
-<div class="grain" aria-hidden="true"></div>
-
-<!-- 教程页用自己的精简页头：不依赖 app.js，移动端也不需要汉堡菜单 -->
-<header class="tut-nav">
-  <div class="wrap tut-nav__inner">
-    <span class="nav__brand">
-      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
-        <path d="M8.5 5.2v13.6c0 .9 1 1.4 1.7.9l10.3-6.8c.7-.4.7-1.4 0-1.8L10.2 4.3c-.7-.5-1.7 0-1.7.9Z" fill="currentColor"/>
-        <path d="M3.6 5.8v12.4c0 .8.9 1.3 1.6.9l3.2-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".45"/>
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <div class="brand">
+      <svg class="brand__mark" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="ipBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#222531"/>
+            <stop offset="100%" stop-color="#0B0C10"/>
+          </linearGradient>
+          <linearGradient id="ipAccent" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FF7F6B"/>
+            <stop offset="100%" stop-color="#FF563D"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" rx="22" fill="url(#ipBg)"/>
+        <rect x="2" y="2" width="96" height="96" rx="20" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+        <circle cx="31" cy="29" r="6.5" fill="url(#ipAccent)"/>
+        <rect x="25" y="42" width="12" height="33" rx="6" fill="#EEF1F8"/>
+        <path d="M47 34.5c0-4.2 4.6-6.8 8.2-4.6l24.5 15.5c3.3 2.1 3.3 6.9 0 9L55.2 69.9c-3.6 2.2-8.2-.4-8.2-4.6V34.5z" fill="#EEF1F8"/>
       </svg>
-      <span>inplayer</span>
-    </span>
-    <span class="tut-nav__sep" aria-hidden="true">/</span>
-    <span class="tut-nav__here">WebDAV 同步教程</span>
-    
+      <span class="brand__name">inplayer</span>
+      <span class="brand__sep" aria-hidden="true">/</span>
+      <span class="brand__sub">WebDAV 同步指南</span>
+    </div>
+    <nav class="navlinks" aria-label="页内导航">
+      <a href="#steps">配置步骤</a>
+      <a href="#multisource">多站源与TV</a>
+      <a href="#fix">故障排查</a>
+    </nav>
   </div>
 </header>
 
-<main class="tut">
-
-  <!-- ============ 页头 ============ -->
-  <section class="tut-hero">
-    <div class="tut-hero__glow" aria-hidden="true"></div>
-    <div class="wrap">
-      <p class="tut-hero__eyebrow"><i>教程</i>播放记录同步</p>
-      <h1 class="tut-hero__title">三分钟，<br>把进度接回你自己的盘</h1>
-      <p class="tut-hero__sub">
-        手机上看到第 17 集，电脑打开接着播。不用注册账号，不用登录，
-        记录只写进你自己的 WebDAV —— 我们不经手，也看不到。
-      </p>
-      <div class="tut-hero__cta">
-        <a class="btn btn--primary" href="#nuts">从坚果云开始</a>
-        <a class="btn btn--text" href="#others">
-          我用群晖 / OpenList
-          <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M4.3 2.2 8.5 6l-4.2 3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 先记住三项 ============ -->
-  <section class="tut-sec" id="fields">
-    <div class="wrap">
-      <h2 class="tut-h2">先记住这三个字段</h2>
-      <p class="tut-lead">
-        不管你用哪家服务，App 里「设置 → 播放记录同步」要填的都是这三样。
-        照着下面填，基本不会出错。
-      </p>
-
-      <div class="fields">
-        <div class="field">
-          <span class="field__k">服务器地址</span>
-          <div class="field__row">
-            <code class="field__v" id="davUrl">https://dav.jianguoyun.com/dav/</code>
-            <button class="field__copy" type="button" data-copy="davUrl">复制</button>
+<div class="hero-backdrop">
+  <main>
+    <!-- ── Section 1: Hero + Interactive Quick-Fill Card ── -->
+    <section class="hero" id="top">
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <div class="hero__pill">
+            <span class="hero__dot" aria-hidden="true"></span>
+            <span>全端通用 · 播放记录与追剧同步</span>
           </div>
-          <p class="field__note">坚果云的固定地址，结尾那个斜杠别丢</p>
-        </div>
-
-        <div class="field">
-          <span class="field__k">账号</span>
-          <div class="field__row">
-            <code class="field__v">你注册坚果云用的邮箱或手机号</code>
+          <h1 class="hero__title">三分钟，把进度接回<span>你自己的盘</span></h1>
+          <p class="hero__desc">
+            手机看到第 17 集，电脑和电视打开直接接着播。无需注册第三方账号，所有记录直接写入你自己的 WebDAV 网盘，inplayer 不经手也不留存任何观看数据。
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#steps">按步骤配置坚果云</a>
+            <a class="btn btn--ghost" href="#fix">连不上？点此排查</a>
           </div>
-          <p class="field__note">就是登录网页端时填的那个</p>
-        </div>
-
-        <div class="field">
-          <span class="field__k">密码</span>
-          <div class="field__row">
-            <code class="field__v">在坚果云里生成的「应用密码」</code>
-          </div>
-          <p class="field__note field__note--warn">不是你的登录密码，下一步就讲怎么拿</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 坚果云四步 ============ -->
-  <section class="tut-sec" id="nuts">
-    <div class="wrap">
-      <h2 class="tut-h2">用坚果云接上（免费，最省事）</h2>
-      <p class="tut-lead">
-        坚果云免费版就能用 WebDAV，容量够放播放记录。
-        你要做的只有一件事：生成一串<b>应用密码</b>。
-      </p>
-
-      <ol class="steps">
-        <li class="step">
-          <span class="step__no">01</span>
-          <div class="step__body">
-            <h3 class="step__t">登录网页端，进「安全选项」</h3>
-            <p class="step__p">
-              打开 <a href="https://www.jianguoyun.com/" target="_blank" rel="noopener">jianguoyun.com</a>
-              登录账号，点右上角的账户名，依次进 <b>账户信息</b> → <b>安全选项</b>。
-            </p>
-            <div class="crumb">
-              <span>账户信息</span><i aria-hidden="true">›</i><span>安全选项</span>
+          <div class="hero__facts">
+            <div>
+              <span class="fact__k">零中转隐私</span>
+              <span class="fact__v">设备直连你的网盘读写</span>
+            </div>
+            <div>
+              <span class="fact__k">自动合并进度</span>
+              <span class="fact__v">多端同时看保留最新一集</span>
+            </div>
+            <div>
+              <span class="fact__k">六端互通</span>
+              <span class="fact__v">手机、电脑与电视一套参数</span>
             </div>
           </div>
-        </li>
+        </div>
 
-        <li class="step">
-          <span class="step__no">02</span>
-          <div class="step__body">
-            <h3 class="step__t">添加应用密码</h3>
-            <p class="step__p">
-              在「安全选项」里找到 <b>第三方应用管理</b>，点 <b>添加应用密码</b>，
-              名字随便起（比如「inplayer」），然后点生成。
-            </p>
-            <div class="crumb">
-              <span>安全选项</span><i aria-hidden="true">›</i><span>第三方应用管理</span><i aria-hidden="true">›</i><span>添加应用密码</span>
+        <!-- Real Interactive Provider Quick-Fill Utility -->
+        <aside class="config-card" aria-label="WebDAV 参数速查与自检">
+          <div class="config-card__top">
+            <span class="config-card__title">参数速查卡（点击切换网盘）</span>
+            <span class="config-card__tag" id="providerTag">免费 · 最省心</span>
+          </div>
+
+          <div class="seg-tabs" role="tablist" aria-label="选择 WebDAV 服务商">
+            <button class="seg-tab" type="button" role="tab" aria-selected="true" data-provider="nutstore">坚果云</button>
+            <button class="seg-tab" type="button" role="tab" aria-selected="false" data-provider="synology">群晖 DSM</button>
+            <button class="seg-tab" type="button" role="tab" aria-selected="false" data-provider="openlist">OpenList</button>
+            <button class="seg-tab" type="button" role="tab" aria-selected="false" data-provider="custom">自建服务</button>
+          </div>
+
+          <div class="kv-stack">
+            <div class="kv-row">
+              <div class="kv-row__head">
+                <span class="kv-row__label">服务器地址</span>
+                <button class="copy-btn" type="button" id="copyUrlBtn">复制地址</button>
+              </div>
+              <code class="kv-row__val" id="cfgUrl">https://dav.jianguoyun.com/dav/</code>
+              <p class="kv-row__hint" id="cfgUrlHint">坚果云固定地址，末尾斜杠不能省。</p>
             </div>
-            <div class="note note--warn">
-              <b>这串密码只在生成时显示一次</b>，关掉窗口就再也看不到了 ——
-              当场复制下来。看不到就删掉重新生成一个，不影响已有数据。
-              另外，它是应用专用密码，<b>不等于你的登录密码</b>，填错了一定连不上。
+
+            <div class="kv-row">
+              <div class="kv-row__head">
+                <span class="kv-row__label">账号</span>
+              </div>
+              <span class="kv-row__val kv-row__val--text" id="cfgAccount">注册坚果云用的邮箱或手机号</span>
+              <p class="kv-row__hint" id="cfgAccountHint">与登录网页端时填写的账号一致。</p>
+            </div>
+
+            <div class="kv-row">
+              <div class="kv-row__head">
+                <span class="kv-row__label">密码</span>
+              </div>
+              <span class="kv-row__val kv-row__val--text" id="cfgPass">坚果云后台生成的「应用密码」</span>
+              <p class="kv-row__hint kv-row__hint--warn" id="cfgPassHint">注意：不是坚果云登录密码，下面第 2 步演示生成方法。</p>
             </div>
           </div>
-        </li>
 
-        <li class="step">
-          <span class="step__no">03</span>
-          <div class="step__body">
-            <h3 class="step__t">回到 App，把三项填进去</h3>
-            <p class="step__p">
-              打开inplayer → <b>设置 → 播放记录同步</b>，
-              把上面三项填好保存。手机和电脑用同一组配置即可。
-            </p>
-            <div class="crumb">
-              <span>设置</span><i aria-hidden="true">›</i><span>播放记录同步</span>
+          <div class="checker">
+            <label class="checker__label" for="urlCheckInput">地址格式自检（粘贴你准备填的地址）</label>
+            <input class="checker__input" id="urlCheckInput" type="url" autocomplete="off" spellcheck="false"
+                   placeholder="例如 https://dav.jianguoyun.com/dav/">
+            <p class="checker__msg" id="urlCheckMsg" aria-live="polite">输入地址后自动检查协议、末尾斜杠与内网访问提醒。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ── Section 2: 4-Step Jianguoyun Walkthrough + Real Screenshots Lightbox ── -->
+    <section class="sec" id="steps">
+      <div class="wrap">
+        <div class="sec__head">
+          <h2 class="sec__title">用坚果云接上（四步完成）</h2>
+          <p class="sec__lead">坚果云免费版即可稳定使用 WebDAV，播放记录体积很小几乎不占空间。关键是生成一串应用专用密码。</p>
+        </div>
+
+        <ol class="timeline">
+          <li class="step">
+            <div class="step__num">01</div>
+            <div class="step__body">
+              <h3 class="step__title">登录坚果云网页端，打开「安全选项」</h3>
+              <p class="step__text">
+                访问 <a href="https://www.jianguoyun.com/" target="_blank" rel="noopener">jianguoyun.com</a> 登录你的账号，点击右上角账户名，依次进入 <b>账户信息</b> 与 <b>安全选项</b>。
+              </p>
+              <div class="crumbs"><span>右上角账户名</span><i>›</i><span>账户信息</span><i>›</i><span>安全选项</span></div>
             </div>
-          </div>
-        </li>
+          </li>
 
-        <li class="step">
-          <span class="step__no">04</span>
-          <div class="step__body">
-            <h3 class="step__t">看一眼是不是真的通了</h3>
-            <p class="step__p">
-              手机上随便看一集，退出去；再打开电脑版，如果它从同一个位置接着播，
-              就说明通了。两端同时看过同一集时，自动保留最新的那个进度。
+          <li class="step">
+            <div class="step__num">02</div>
+            <div class="step__body">
+              <h3 class="step__title">创建一串「应用密码」并立刻复制</h3>
+              <p class="step__text">
+                在安全选项里找到 <b>第三方应用管理</b>，点击 <b>添加应用密码</b>，名称填写 <b>inplayer</b> 后点击生成。
+              </p>
+              <div class="crumbs"><span>安全选项</span><i>›</i><span>第三方应用管理</span><i>›</i><span>添加应用密码</span></div>
+              <div class="callout">
+                <b>应用密码只在生成瞬间显示一次</b>，关掉弹窗后无法再次查看。请当场复制保存；如果忘了，删除该条记录重新生成一个即可，不会影响已有同步数据。切记不要填成坚果云登录密码。
+              </div>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step__num">03</div>
+            <div class="step__body">
+              <h3 class="step__title">在 inplayer 中填入三项参数并保存</h3>
+              <p class="step__text">
+                打开 inplayer，依次进入 <b>设置 → 播放记录同步</b>，填入服务器地址 <code>https://dav.jianguoyun.com/dav/</code>、你的坚果云账号以及刚才复制的应用密码，保存即可。
+              </p>
+              <div class="crumbs"><span>设置</span><i>›</i><span>播放记录同步</span><i>›</i><span>保存并测试连接</span></div>
+            </div>
+          </li>
+
+          <li class="step">
+            <div class="step__num">04</div>
+            <div class="step__body">
+              <h3 class="step__title">两台设备互验同步是否生效</h3>
+              <p class="step__text">
+                在手机上随便播放一集后退出，再到电脑或电视端打开同一部剧。如果自动定位到刚才看到的集数与进度，说明同步链路已完全打通。
+              </p>
+            </div>
+          </li>
+        </ol>
+
+        <details class="gallery-wrap" id="shots">
+          <summary>
+            <span class="gallery-wrap__left">
+              <span class="gallery-wrap__title">查看坚果云官方步骤截图（支持点击放大）</span>
+              <span class="gallery-wrap__count">6 张实图</span>
+            </span>
+            <svg class="gallery-wrap__chev" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </summary>
+
+          <div class="gallery-body">
+            <p class="gallery-note">
+              截图引自 <a href="https://help.jianguoyun.com/?p=2064" target="_blank" rel="noopener">坚果云帮助中心</a>，按操作顺序排列。点击任意截图可在页内放大查看；安卓端坚果云 App 入口同样是「设置 → 第三方应用管理」。
+            </p>
+            <div class="shots-grid">
+              <figure class="shot-card">
+                <button class="shot-btn" type="button" data-shot="0" aria-label="放大查看：网页端 账户信息 → 安全选项">
+                  <img src="assets/webdav/1.png" width="425" height="213" loading="lazy" alt="坚果云网页端右上角账户名菜单，其中的账户信息入口">
+                </button>
+                <figcaption>01 · 网页端：账户信息 › 安全选项</figcaption>
+              </figure>
+              <figure class="shot-card">
+                <button class="shot-btn" type="button" data-shot="1" aria-label="放大查看：网页端 第三方应用管理">
+                  <img src="assets/webdav/22.png" width="704" height="478" loading="lazy" alt="坚果云安全选项页面中的第三方应用管理区域">
+                </button>
+                <figcaption>02 · 网页端：第三方应用管理 › 添加应用密码</figcaption>
+              </figure>
+              <figure class="shot-card">
+                <button class="shot-btn" type="button" data-shot="2" aria-label="放大查看：网页端 生成应用密码">
+                  <img src="assets/webdav/1-3.png" width="1021" height="556" loading="lazy" alt="坚果云添加应用密码并生成密码的界面">
+                </button>
+                <figcaption>03 · 网页端：输入名称并生成应用密码</figcaption>
+              </figure>
+              <figure class="shot-card">
+                <button class="shot-btn" type="button" data-shot="3" aria-label="放大查看：移动端 第三方应用管理入口">
+                  <img src="assets/webdav/41.png" width="430" height="102" loading="lazy" alt="坚果云移动端设置页里的第三方应用管理入口">
+                </button>
+                <figcaption>04 · 移动端：设置 › 第三方应用管理</figcaption>
+              </figure>
+              <figure class="shot-card">
+                <button class="shot-btn" type="button" data-shot="4" aria-label="放大查看：移动端 应用密码列表">
+                  <img src="assets/webdav/5.png" width="336" height="592" loading="lazy" alt="坚果云移动端第三方应用管理界面">
+                </button>
+                <figcaption>05 · 移动端：应用密码管理页面</figcaption>
+              </figure>
+              <figure class="shot-card">
+                <button class="shot-btn" type="button" data-shot="5" aria-label="放大查看：在应用中填写地址账号密码">
+                  <img src="assets/webdav/6.png" width="327" height="406" loading="lazy" alt="在第三方应用里填写服务器地址、账号与应用密码的界面">
+                </button>
+                <figcaption>06 · 应用端：填入地址、账号与应用密码</figcaption>
+              </figure>
+            </div>
+            <p class="src-credit">
+              说明：以上截图引自 <a href="https://help.jianguoyun.com/?p=2064" target="_blank" rel="noopener">坚果云帮助中心 · WebDAV 开启方法</a>，版权归坚果云所有。
             </p>
           </div>
-        </li>
-      </ol>
+        </details>
+      </div>
+    </section>
 
-      <!-- 官方截图：默认收起。details 收起时里面不渲染，配合 loading=lazy，
-           没点开就一张图都不下载 —— 教程页首屏不会先糊一屏图。 -->
-      <details class="shots" id="shots">
-        <summary>
-          <span class="shots__t">看坚果云官方截图</span>
-          <span class="shots__n">6 张</span>
-        </summary>
-
-        <div class="shots__tip">
-          下面这些截图引自
-          <a href="https://help.jianguoyun.com/?p=2064" target="_blank" rel="noopener">坚果云帮助中心</a>，
-          按原文顺序排列，点图片可以看原尺寸。界面会随版本变化，
-          <b>操作以上面的文字步骤为准</b>，图只是拿来对照着看。
-          安卓端的入口是「设置 → 第三方应用管理」，跟 iOS 一样。
+    <!-- ── Section 3: Multi-Source Sync + TV QR Fast Setup ── -->
+    <section class="sec" id="multisource">
+      <div class="wrap">
+        <div class="sec__head">
+          <h2 class="sec__title">多站源同步与电视端快捷配网</h2>
+          <p class="sec__lead">搭配新版多站源独立记录与二维码传输，多设备、多站点使用依然轻快不卡顿。</p>
         </div>
 
-        <div class="shots__grid">
-          <figure>
-            <a href="assets/webdav/1.png" target="_blank" rel="noopener">
-              <img src="assets/webdav/1.png" width="425" height="213" loading="lazy"
-                   alt="坚果云网页端右上角账户名菜单，其中的账户信息入口">
-            </a>
-            <figcaption>网页端 · 账户信息 → 安全选项</figcaption>
-          </figure>
+        <div class="bento-2">
+          <article class="panel panel--accent">
+            <span class="panel__kicker">新版特性 · 双通道隔离</span>
+            <h3 class="panel__title">多站源独立记录，WebDAV 按需勾选</h3>
+            <p class="panel__desc">
+              每个扩展站源都有独立的观看历史与追剧列表，不会和红果混在一起，也不会拖慢主库同步速度。
+            </p>
+            <ul class="mini-list">
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4L6.4 11.4L12.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><b>默认关闭扩展源云同步</b>：首次配置 WebDAV 只同步红果主通道，保持轻量秒级响应。</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4L6.4 11.4L12.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><b>自由勾选指定站点</b>：在「播放记录同步」或「站源管理」中开启多站源同步后，可单选只同步常用站点。</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4L6.4 11.4L12.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><b>独立轻量文件存储</b>：扩展站源同步写入独立精简文件，不与红果主库互相阻塞。</span>
+              </li>
+            </ul>
+          </article>
 
-          <figure>
-            <a href="assets/webdav/22.png" target="_blank" rel="noopener">
-              <img src="assets/webdav/22.png" width="704" height="478" loading="lazy"
-                   alt="坚果云安全选项页面中的第三方应用管理区域">
-            </a>
-            <figcaption>网页端 · 安全选项 → 第三方应用管理 → 添加应用密码</figcaption>
-          </figure>
-
-          <figure>
-            <a href="assets/webdav/1-3.png" target="_blank" rel="noopener">
-              <img src="assets/webdav/1-3.png" width="1021" height="556" loading="lazy"
-                   alt="坚果云添加应用密码、生成密码的界面">
-            </a>
-            <figcaption>网页端 · 起个名字，生成应用密码</figcaption>
-          </figure>
-
-          <figure>
-            <a href="assets/webdav/41.png" target="_blank" rel="noopener">
-              <img src="assets/webdav/41.png" width="430" height="102" loading="lazy"
-                   alt="坚果云 iOS 客户端设置页里的第三方应用管理入口">
-            </a>
-            <figcaption>移动端（iOS）· 设置 → 第三方应用管理</figcaption>
-          </figure>
-
-          <figure>
-            <a href="assets/webdav/5.png" target="_blank" rel="noopener">
-              <img src="assets/webdav/5.png" width="336" height="592" loading="lazy"
-                   alt="坚果云 iOS 客户端的第三方应用管理界面">
-            </a>
-            <figcaption>移动端（iOS）· 应用密码管理界面</figcaption>
-          </figure>
-
-          <figure>
-            <a href="assets/webdav/6.png" target="_blank" rel="noopener">
-              <img src="assets/webdav/6.png" width="327" height="406" loading="lazy"
-                   alt="在第三方应用里填写服务器地址、账号与应用密码的界面">
-            </a>
-            <figcaption>移动端（iOS）· 在应用里填地址、账号、应用密码</figcaption>
-          </figure>
-        </div>
-      </details>
-
-      <p class="tut-src">
-        参考：
-        <a href="https://help.jianguoyun.com/?p=2064" target="_blank" rel="noopener">坚果云帮助中心 · 第三方应用授权 WebDAV 开启方法</a>
-        （本页截图亦引自该页，版权归坚果云所有）
-      </p>
-    </div>
-  </section>
-
-  <!-- ============ 其他服务 ============ -->
-  <section class="tut-sec" id="others">
-    <div class="wrap">
-      <h2 class="tut-h2">用别的盘怎么填</h2>
-      <p class="tut-lead">
-        只要是标准 WebDAV 都能接。下面这些是常见默认值，
-        端口和路径以你自己装的时候为准。
-      </p>
-
-      <div class="tbl" role="table" aria-label="常见 WebDAV 服务对照">
-        <div class="tbl__head" role="row">
-          <span role="columnheader">服务</span>
-          <span role="columnheader">服务器地址</span>
-          <span role="columnheader">账号 / 密码</span>
-        </div>
-        <div class="tbl__row" role="row">
-          <span class="tbl__k" role="cell">坚果云</span>
-          <span class="tbl__v" role="cell"><code>https://dav.jianguoyun.com/dav/</code></span>
-          <span class="tbl__n" role="cell">注册邮箱或手机号 / 应用密码</span>
-        </div>
-        <div class="tbl__row" role="row">
-          <span class="tbl__k" role="cell">群晖 DSM</span>
-          <span class="tbl__v" role="cell"><code>http://192.168.x.x:5005/dav/</code></span>
-          <span class="tbl__n" role="cell">DSM 账号 / 密码。需先在套件中心装并启用「WebDAV Server」，https 走 5006</span>
-        </div>
-        <div class="tbl__row" role="row">
-          <span class="tbl__k" role="cell">OpenList / AList</span>
-          <span class="tbl__v" role="cell"><code>http://你的地址:5244/dav</code></span>
-          <span class="tbl__n" role="cell">你自己在 OpenList 里建的用户名 / 密码</span>
-        </div>
-        <div class="tbl__row" role="row">
-          <span class="tbl__k" role="cell">自建（Nginx / Caddy / Rclone）</span>
-          <span class="tbl__v" role="cell">你自己的地址与端口</span>
-          <span class="tbl__n" role="cell">按服务端配置来，内网 http 也能用</span>
+          <article class="panel">
+            <span class="panel__kicker">电视端免打字</span>
+            <h3 class="panel__title">用手机或电脑扫码配电视 WebDAV</h3>
+            <p class="panel__desc">
+              遥控器一格一格敲 16 位应用密码很容易出错。只需要在手机或电脑上配好一次：
+            </p>
+            <ul class="mini-list">
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4L6.4 11.4L12.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><b>网页扫码填表</b>：在 Android TV / Apple TV 的 WebDAV 页面打开二维码，用手机微信或浏览器扫一下即可直接粘贴提交。</span>
+              </li>
+              <li>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.4L6.4 11.4L12.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><b>同网段即刻生效</b>：确保手机与电视连接同一个 Wi-Fi，提交后电视端会自动保存并立即测试连通。</span>
+              </li>
+            </ul>
+          </article>
         </div>
       </div>
+    </section>
 
-      <div class="note">
-        <b>内网地址要注意：</b>填了 <code>192.168.x.x</code> 这种家里地址的话，
-        手机连的是你家 Wi-Fi 才连得上；出门用流量就连不到了。
-        想在外面也能同步，得给家里的服务做内网穿透，或者直接用坚果云这种公网服务。
+    <!-- ── Section 4: Jianguoyun Quotas ── -->
+    <section class="sec" id="limit">
+      <div class="wrap">
+        <div class="sec__head">
+          <h2 class="sec__title">坚果云官方限额参考</h2>
+          <p class="sec__lead">同步播放记录的文件体积通常只有几 KB 到几十 KB，日常追剧几乎不会触及以下限制。</p>
+        </div>
+
+        <div class="specs">
+          <div class="spec">
+            <div class="spec__val">500 MB</div>
+            <div class="spec__name">单文件上限</div>
+            <p class="spec__desc">WebDAV 与网页端一致，私有云部署可按需自行调整。</p>
+          </div>
+          <div class="spec">
+            <div class="spec__val">600 次 / 30分</div>
+            <div class="spec__name">免费版请求频率</div>
+            <p class="spec__desc">付费版为每 30 分钟 1500 次，inplayer 已内置节流与哈希比对避免无效请求。</p>
+          </div>
+          <div class="spec">
+            <div class="spec__val">750 项</div>
+            <div class="spec__name">单次目录列表上限</div>
+            <p class="spec__desc">同步记录统一存放在专属目录下，文件极少，不会触发目录分页上限。</p>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ============ 限制 ============ -->
-  <section class="tut-sec" id="limit">
-    <div class="wrap">
-      <h2 class="tut-h2">坚果云这边有几个限制</h2>
-      <p class="tut-lead">
-        同步播放记录本身几乎不占额度，这些限制基本碰不到。
-        但如果你打算顺手用它存别的东西，先知道一下：
-      </p>
-      <ul class="check">
-        <li><b>单文件 500M</b>WebDAV 与网页端一致，私有云可自行调整</li>
-        <li><b>访问频率</b>免费版每 30 分钟不超过 600 次请求，付费版 1500 次</li>
-        <li><b>单次列出 750 项</b>一次请求最多返回 750 个文件和文件夹，支持分页多次加载</li>
-      </ul>
-    </div>
-  </section>
+    <!-- ── Section 5: Troubleshooting Accordion ── -->
+    <section class="sec" id="fix">
+      <div class="wrap">
+        <div class="sec__head">
+          <h2 class="sec__title">连不上？按顺序排查这五项</h2>
+          <p class="sec__lead">绝大多数连接失败都出在前两条，点开对应条目查看处理方法。</p>
+        </div>
 
-  <!-- ============ 排查 ============ -->
-  <section class="tut-sec" id="fix">
-    <div class="wrap">
-      <h2 class="tut-h2">连不上，先查这五处</h2>
-      <p class="tut-lead">九成的问题都出在前两条。</p>
-      <ul class="check check--num">
-        <li><b>地址末尾少了斜杠</b><code>https://dav.jianguoyun.com/dav/</code> 最后那个 / 必须有</li>
-        <li><b>密码填成了登录密码</b>必须填坚果云里生成的那串应用密码，不是你的账号密码</li>
-        <li><b>手机不在同一个网里</b>填的是内网地址时，手机得连着家里 Wi-Fi；用流量就连不上</li>
-        <li><b>群晖没开服务</b>套件中心的「WebDAV Server」要装、要启用，防火墙要放行 5005 / 5006</li>
-        <li><b>https 证书不被信任</b>自建服务用了自签证书时，部分设备会直接拒连</li>
-      </ul>
-    </div>
-  </section>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              <span class="faq-q"><span class="faq-idx">01</span>地址末尾少了斜杠或路径写错</span>
+              <svg class="faq-chev" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <p class="faq-a">
+              坚果云必须完整填写 <code>https://dav.jianguoyun.com/dav/</code>，结尾的 <code>/</code> 不要遗漏，也不要直接填官网首页 <code>https://www.jianguoyun.com</code>。
+            </p>
+          </details>
 
-</main>
+          <details class="faq-item">
+            <summary>
+              <span class="faq-q"><span class="faq-idx">02</span>密码错填成了坚果云登录密码</span>
+              <svg class="faq-chev" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <p class="faq-a">
+              坚果云禁止第三方 WebDAV 使用主登录密码（会直接返回 HTTP 401）。请在网页端「安全选项 › 第三方应用管理」里生成专用应用密码，再完整粘贴（注意前后不要多出空格）。
+            </p>
+          </details>
 
-<footer class="foot">
-  <div class="wrap foot__inner">
-    <div class="foot__brand">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-        <path d="M8.5 5.2v13.6c0 .9 1 1.4 1.7.9l10.3-6.8c.7-.4.7-1.4 0-1.8L10.2 4.3c-.7-.5-1.7 0-1.7.9Z" fill="currentColor"/>
-      </svg>
-      <span>inplayer</span>
-    </div>
-    <p class="foot__legal">
-      © <span id="year"></span> inplayer · WebDAV 播放记录同步配置指南
-    </p>
+          <details class="faq-item">
+            <summary>
+              <span class="faq-q"><span class="faq-idx">03</span>填了内网地址，出门切流量后连不上</span>
+              <svg class="faq-chev" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <p class="faq-a">
+              填写 <code>192.168.x.x</code> 或 <code>10.x.x.x</code> 这类局域网地址时，设备必须连在同一个家庭 Wi-Fi 下。如果希望在外用移动网络也能同步，请配置内网穿透/公网域名，或直接使用坚果云。
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span class="faq-q"><span class="faq-idx">04</span>群晖 NAS 未启用 WebDAV Server 或端口未放行</span>
+              <svg class="faq-chev" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <p class="faq-a">
+              在 DSM 套件中心安装并开启「WebDAV Server」，确认勾选了 HTTP（默认 <code>5005</code>）或 HTTPS（默认 <code>5006</code>），同时在控制面板防火墙中放行对应端口，并确认该账号对目标共享文件夹有读写权限。
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span class="faq-q"><span class="faq-idx">05</span>自建服务使用了不受信任的自签 HTTPS 证书</span>
+              <svg class="faq-chev" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </summary>
+            <p class="faq-a">
+              部分系统会直接拒绝无效或自签 TLS 证书。公网部署建议使用 Let's Encrypt 等受信任证书；纯局域网内网环境可直接走 HTTP 端口。
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <span>© <span id="year"></span> inplayer · WebDAV 播放记录同步指南</span>
+    <a href="#top">回到顶部</a>
   </div>
 </footer>
 
+<!-- Lightbox for Official Screenshots -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="步骤截图预览">
+  <div class="lightbox__box">
+    <div class="lightbox__bar">
+      <span class="lightbox__cap" id="lbCap"></span>
+      <div class="lightbox__ctrls">
+        <button class="lb-btn" type="button" id="lbPrev" aria-label="上一张">上一张</button>
+        <button class="lb-btn" type="button" id="lbNext" aria-label="下一张">下一张</button>
+        <button class="lb-btn" type="button" id="lbClose" aria-label="关闭预览">关闭</button>
+      </div>
+    </div>
+    <div class="lightbox__stage">
+      <img id="lbImg" src="" alt="">
+    </div>
+  </div>
+</div>
+
 <script>
-/* 教程页只做两件小事：复制字段值 + 页脚年份。
-   刻意不引 app.js —— 那是首页的（hero 舞台、章节导航、同步演示都要首页 DOM），
-   教程页引了只会报一堆找不到元素。 */
 (function () {
   var yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ── 1. Interactive Provider Quick-Fill ── */
+  var PROVIDERS = {
+    nutstore: {
+      tag: '免费 · 最省心',
+      url: 'https://dav.jianguoyun.com/dav/',
+      urlHint: '坚果云固定地址，末尾斜杠不能省。',
+      account: '注册坚果云用的邮箱或手机号',
+      accountHint: '与登录坚果云网页端时填写的账号一致。',
+      pass: '坚果云后台生成的「应用密码」',
+      passHint: '注意：不是坚果云登录密码，下面第 2 步演示生成方法。',
+      passWarn: true
+    },
+    synology: {
+      tag: '家庭 NAS 常用',
+      url: 'http://192.168.1.10:5005/dav/',
+      urlHint: '将 IP 换成你的群晖地址；走 HTTPS 时端口通常为 5006。',
+      account: '群晖 DSM 用户名',
+      accountHint: '需确保该用户对同步目录拥有读写权限。',
+      pass: '群晖 DSM 登录密码',
+      passHint: '需先在套件中心安装并开启「WebDAV Server」。',
+      passWarn: false
+    },
+    openlist: {
+      tag: '聚合网盘挂载',
+      url: 'http://你的地址:5244/dav/',
+      urlHint: '默认端口 5244，路径通常以 /dav/ 结尾，按实际部署调整。',
+      account: 'OpenList / AList 用户名',
+      accountHint: '请在后台为该用户开启 WebDAV 读取与管理权限。',
+      pass: 'OpenList / AList 密码',
+      passHint: '挂载阿里云盘/夸克等网盘时建议单独建一个同步子目录。',
+      passWarn: false
+    },
+    custom: {
+      tag: 'Nginx / Caddy / Rclone',
+      url: 'https://your-domain.example/dav/',
+      urlHint: '标准 WebDAV 协议均支持，内网环境可直接填 http:// 地址。',
+      account: '服务端配置的 Basic Auth 用户名',
+      accountHint: '按你的 WebDAV 服务端配置填写。',
+      pass: '服务端配置的访问密码',
+      passHint: '若公网启用 HTTPS，请使用受信任的有效证书。',
+      passWarn: false
+    }
+  };
+
+  var cfgUrl = document.getElementById('cfgUrl');
+  var cfgUrlHint = document.getElementById('cfgUrlHint');
+  var cfgAccount = document.getElementById('cfgAccount');
+  var cfgAccountHint = document.getElementById('cfgAccountHint');
+  var cfgPass = document.getElementById('cfgPass');
+  var cfgPassHint = document.getElementById('cfgPassHint');
+  var providerTag = document.getElementById('providerTag');
+  var copyBtn = document.getElementById('copyUrlBtn');
+  var tabs = document.querySelectorAll('.seg-tab');
+
+  function selectProvider(key) {
+    var p = PROVIDERS[key];
+    if (!p) return;
+    tabs.forEach(function (t) {
+      t.setAttribute('aria-selected', t.getAttribute('data-provider') === key ? 'true' : 'false');
+    });
+    providerTag.textContent = p.tag;
+    cfgUrl.textContent = p.url;
+    cfgUrlHint.textContent = p.urlHint;
+    cfgAccount.textContent = p.account;
+    cfgAccountHint.textContent = p.accountHint;
+    cfgPass.textContent = p.pass;
+    cfgPassHint.textContent = p.passHint;
+    cfgPassHint.className = p.passWarn ? 'kv-row__hint kv-row__hint--warn' : 'kv-row__hint';
+  }
+
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      selectProvider(btn.getAttribute('data-provider'));
+    });
+  });
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { fallbackCopy(text); });
+    }
+    fallbackCopy(text);
+    return Promise.resolve();
+  }
 
   function fallbackCopy(text) {
     var ta = document.createElement('textarea');
@@ -363,23 +1583,117 @@
     document.body.removeChild(ta);
   }
 
-  document.querySelectorAll('[data-copy]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var src = document.getElementById(btn.getAttribute('data-copy'));
-      if (!src) return;
-      var text = src.textContent.trim();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(function () { fallbackCopy(text); });
-      } else {
-        fallbackCopy(text);
+  var copyTimer = null;
+  copyBtn.addEventListener('click', function () {
+    copyText(cfgUrl.textContent.trim());
+    copyBtn.textContent = '已复制';
+    copyBtn.classList.add('is-done');
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () {
+      copyBtn.textContent = '复制地址';
+      copyBtn.classList.remove('is-done');
+    }, 1600);
+  });
+
+  /* ── 2. Live URL Format Self-Check ── */
+  var checkInput = document.getElementById('urlCheckInput');
+  var checkMsg = document.getElementById('urlCheckMsg');
+
+  function runUrlCheck() {
+    var raw = (checkInput.value || '').trim();
+    if (!raw) {
+      checkMsg.className = 'checker__msg';
+      checkMsg.textContent = '输入地址后自动检查协议、末尾斜杠与内网访问提醒。';
+      return;
+    }
+    if (!/^https?:\/\//i.test(raw)) {
+      checkMsg.className = 'checker__msg is-warn';
+      checkMsg.textContent = '缺少协议头：请以 https:// 或 http:// 开头。';
+      return;
+    }
+    var low = raw.toLowerCase();
+    if (low.indexOf('jianguoyun.com') !== -1) {
+      if (low.indexOf('dav.jianguoyun.com/dav') === -1) {
+        checkMsg.className = 'checker__msg is-warn';
+        checkMsg.textContent = '坚果云地址需为 https://dav.jianguoyun.com/dav/ ，不能填官网首页。';
+        return;
       }
-      btn.textContent = '已复制';
-      btn.classList.add('is-done');
-      setTimeout(function () {
-        btn.textContent = '复制';
-        btn.classList.remove('is-done');
-      }, 1600);
+    }
+    if (!raw.endsWith('/')) {
+      checkMsg.className = 'checker__msg is-warn';
+      checkMsg.textContent = '建议在末尾补上斜杠 / ，避免部分 WebDAV 服务重定向失败。';
+      return;
+    }
+    if (/^https?:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|127\.|localhost)/i.test(raw)) {
+      checkMsg.className = 'checker__msg is-ok';
+      checkMsg.textContent = '格式有效（内网地址）：连接家里同一 Wi-Fi 时可正常同步。';
+      return;
+    }
+    checkMsg.className = 'checker__msg is-ok';
+    checkMsg.textContent = '地址格式看起来没问题，可直接复制到 App 里保存测试。';
+  }
+
+  checkInput.addEventListener('input', runUrlCheck);
+
+  /* ── 3. Screenshot Lightbox ── */
+  var SHOTS = [
+    { src: 'assets/webdav/1.png', cap: '01 · 网页端：账户信息 › 安全选项' },
+    { src: 'assets/webdav/22.png', cap: '02 · 网页端：第三方应用管理 › 添加应用密码' },
+    { src: 'assets/webdav/1-3.png', cap: '03 · 网页端：输入名称并生成应用密码' },
+    { src: 'assets/webdav/41.png', cap: '04 · 移动端：设置 › 第三方应用管理' },
+    { src: 'assets/webdav/5.png', cap: '05 · 移动端：应用密码管理页面' },
+    { src: 'assets/webdav/6.png', cap: '06 · 应用端：填入地址、账号与应用密码' }
+  ];
+
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lbImg');
+  var lbCap = document.getElementById('lbCap');
+  var lbIdx = 0;
+  var lastTrigger = null;
+
+  function renderLb() {
+    var item = SHOTS[lbIdx];
+    lbImg.src = item.src;
+    lbImg.alt = item.cap;
+    lbCap.textContent = item.cap + '（' + (lbIdx + 1) + '/' + SHOTS.length + '）';
+  }
+
+  function openLb(idx, trigger) {
+    lbIdx = (idx + SHOTS.length) % SHOTS.length;
+    lastTrigger = trigger || null;
+    renderLb();
+    lb.classList.add('is-open');
+    document.getElementById('lbClose').focus();
+  }
+
+  function closeLb() {
+    lb.classList.remove('is-open');
+    if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+  }
+
+  document.querySelectorAll('[data-shot]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openLb(Number(btn.getAttribute('data-shot')), btn);
     });
+  });
+
+  document.getElementById('lbPrev').addEventListener('click', function () {
+    lbIdx = (lbIdx - 1 + SHOTS.length) % SHOTS.length;
+    renderLb();
+  });
+  document.getElementById('lbNext').addEventListener('click', function () {
+    lbIdx = (lbIdx + 1) % SHOTS.length;
+    renderLb();
+  });
+  document.getElementById('lbClose').addEventListener('click', closeLb);
+  lb.addEventListener('click', function (e) {
+    if (e.target === lb) closeLb();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeLb();
+    else if (e.key === 'ArrowLeft') { lbIdx = (lbIdx - 1 + SHOTS.length) % SHOTS.length; renderLb(); }
+    else if (e.key === 'ArrowRight') { lbIdx = (lbIdx + 1) % SHOTS.length; renderLb(); }
   });
 })();
 </script>
